@@ -1,0 +1,26 @@
+services:
+  # ── Backend API (Node.js) ────────────────────────────────────
+  - type: web
+    name: supportgenie-api
+    runtime: node
+    region: singapore     # closest to India
+    plan: free
+    buildCommand: npm install
+    startCommand: node src/index.js
+    healthCheckPath: /health
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000          # Render assigns 10000 by default
+      - key: SUPABASE_URL
+        sync: false           # Set manually in Render dashboard
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false           # Set manually in Render dashboard
+      - key: SUPABASE_ANON_KEY
+        sync: false           # Set manually in Render dashboard
+      - key: OPENAI_API_KEY
+        sync: false           # Optional — mock embeddings used if not set
+      - key: FRONTEND_URL
+        sync: false           # Set to your Vercel frontend URL after deploying

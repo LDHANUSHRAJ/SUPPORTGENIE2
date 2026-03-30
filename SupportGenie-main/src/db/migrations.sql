@@ -1,9 +1,9 @@
 -- ============================================================
 -- SupportGenie — Database Migration
--- Run: psql -d supportgenie -f src/db/migrations.sql
+-- Run: node src/db/migrate.js
 -- ============================================================
 
--- Enable pgvector extension (requires superuser or pre-installed)
+-- Enable pgvector extension (must be enabled in Supabase Dashboard first)
 CREATE EXTENSION IF NOT EXISTS vector;
 
 -- ──────────────────────────────────────────────
@@ -45,14 +45,15 @@ CREATE TABLE IF NOT EXISTS chunks (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Index for fast cosine‑similarity search
+-- NOTE: ivfflat index requires data to build (at least 100 rows).
+-- We use HNSW instead which works on empty tables.
+-- If this fails, it's likely because pgvector extension isn't enabled.
 CREATE INDEX IF NOT EXISTS chunks_embedding_idx
-  ON chunks USING ivfflat (embedding vector_cosine_ops)
-  WITH (lists = 100);
+  ON chunks USING hnsw (embedding vector_cosine_ops);
 
 -- ──────────────────────────────────────────────
 -- Seed a test customer for local development
 -- ──────────────────────────────────────────────
 INSERT INTO customers (email, company_name, api_token)
 VALUES ('test@cyclecorp.in', 'Cycle Corp', 'sk_live_test_token_123')
-ON CONFLICT DO NOTHING;
+ON CONFLICT (email) DO NOTHING;

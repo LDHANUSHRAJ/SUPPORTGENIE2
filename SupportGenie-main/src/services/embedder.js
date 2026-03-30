@@ -13,10 +13,10 @@ const EMBEDDING_DIM = 1536;
  * @returns {Promise<number[]>} 1536-dimensional float array
  */
 async function generateEmbedding(text) {
-  // ── OpenAI embeddings ──────────────────────────────────────
-  if (process.env.OPENAI_API_KEY) {
+  // ── OpenAI embeddings (Safe Version) ─────────────────────────
+  if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'your_openai_key_here') {
     try {
-      const { default: OpenAI } = await import('openai');
+      const OpenAI = require('openai');
       const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
       const response = await openai.embeddings.create({
@@ -26,7 +26,7 @@ async function generateEmbedding(text) {
 
       return response.data[0].embedding;
     } catch (err) {
-      console.error('OpenAI embedding error, falling back to mock:', err.message);
+      console.error('OpenAI processing skipped (Key invalid or error):', err.message);
     }
   }
 

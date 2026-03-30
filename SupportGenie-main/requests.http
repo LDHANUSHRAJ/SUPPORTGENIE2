@@ -3,7 +3,7 @@
 ### Use with VS Code REST Client extension
 ### ═══════════════════════════════════════════════
 
-@baseUrl = http://localhost:3000
+@baseUrl = http://localhost:8080
 @token = sk_live_test_token_123
 
 ### ─── Health Check ──────────────────────────────
